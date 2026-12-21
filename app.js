@@ -332,6 +332,7 @@ $('#generateStudy').onclick=()=>{
     day.sessions.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'fa'));
     let cursor=startBase;
     day.sessions.forEach((s,i)=>{
+      cursor=nextFreeStudyStart(day.key,cursor,s.duration);
       s.start=cursor;s.end=cursor+s.duration;cursor=s.end+(i<day.sessions.length-1?10:0);
     });
   });
@@ -347,4 +348,46 @@ $('#clearStudy').onclick=()=>{
   studySchedule=[];persistStudy();renderStudySchedule();
   $('#studyNotice').textContent='جدول پاک شد؛ درس‌ها باقی مانده‌اند و هر زمان خواستی می‌توانی دوباره بسازی.';
 };
+
 initStudyPlanner();
+
+// ===== School class timetable: keep study sessions away from lessons =====
+const SCHOOL_KEY='mds-school-classes-v1';
+let schoolClasses=[];
+try{const savedClasses=JSON.parse(localStorage.getItem(SCHOOL_KEY)||'[]');if(Array.isArray(savedClasses))schoolClasses=savedClasses}catch{}
+function persistSchoolClasses(){
+  try{localStorage.setItem(SCHOOL_KEY,JSON.stringify(schoolClasses))}catch{}
+}
+function renderSchoolClasses(){
+  const host=$('#schoolClassList');if(!host)return;
+  if(!schoolClasses.length){host.innerHTML='<div class="empty">هنوز ساعت کلاسی ثبت نشده است.</div>';return}
+  const sorted=[...schoolClasses].sort((a,b)=>a.day.localeCompare(b.day)||a.start.localeCompare(b.start));
+  host.innerHTML=sorted.map(c=>'<div class="school-class-chip"><b>'+safe(studyDayNames[c.day]||c.day)+'</b><span>'+safe(c.name)+'</span><small>'+safe(c.start)+' تا '+safe(c.end)+'</small><button type="button" data-class-remove="'+safe(c.id)+'" aria-label="حذف کلاس">×</button></div>').join('');
+}
+$('#schoolClassForm').onsubmit=e=>{
+  e.preventDefault();
+  const day=$('#classDay').value,name=$('#className').value.trim(),start=$('#classStart').value,end=$('#classEnd').value;
+  if(!name||!start||!end||start>=end){$('#studyNotice').textContent='زمان پایان کلاس باید بعد از زمان شروع باشد.';return}
+  schoolClasses.push({id:'class-'+Date.now()+'-'+Math.random().toString(16).slice(2,6),day,name,start,end});
+  persistSchoolClasses();renderSchoolClasses();$('#className').value='';
+  $('#studyNotice').textContent='کلاس ثبت شد. هنگام ساخت جدول، این بازه زمانی خالی نگه داشته می‌شود.';
+};
+document.addEventListener('click',e=>{
+  const remove=e.target.closest('[data-class-remove]');if(!remove)return;
+  schoolClasses=schoolClasses.filter(c=>c.id!==remove.dataset.classRemove);
+  persistSchoolClasses();renderSchoolClasses();
+});
+renderSchoolClasses();
+
+function nextFreeStudyStart(dayKey,cursor,duration){
+  let start=cursor,changed=true;
+  const blocks=schoolClasses.filter(c=>c.day===dayKey).map(c=>({start:Number(c.start.slice(0,2))*60+Number(c.start.slice(3)),end:Number(c.end.slice(0,2))*60+Number(c.end.slice(3))})).sort((a,b)=>a.start-b.start);
+  while(changed){
+    changed=false;
+    for(const block of blocks){
+      if(start<block.end&&start+duration>block.start){start=block.end;changed=true;break}
+    }
+  }
+  return start;
+}
+
