@@ -28,3 +28,15 @@
 .study-break{text-align:center;font-size:9px;color:#9e91ad;padding:4px}.day-free{color:var(--muted);font-size:11px;text-align:center;padding:18px 3px}
 @media(max-width:1000px){.study-layout{grid-template-columns:1fr}.study-side{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-timetable{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.study-intro h2{font-size:23px}.study-panel{padding:13px}.study-side{grid-template-columns:1fr}.weekly-timetable{grid-template-columns:1fr}.day-column{padding:13px}.subject-fields{grid-template-columns:1fr 1fr}.day-checks{gap:6px}.day-checks label{padding:7px 8px}.study-actions .primary{flex-basis:100%}}
+
+/* School class timetable */
+.school-schedule-box{background:#100d17;border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:20px}
+.school-schedule-box .section-head{margin:0 0 10px}
+.school-class-form{display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr auto;gap:9px;align-items:end}
+.school-class-form label{display:block;color:#c9bdd6;font-size:10px;margin:0}
+.school-class-form input,.school-class-form select{display:block;width:100%;margin-top:6px;padding:9px;background:#211a2e;border:1px solid #40344e;border-radius:8px;color:white;min-height:40px}
+.school-class-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.school-class-chip{display:flex;align-items:center;gap:8px;background:#211a2e;border:1px solid #40344e;border-radius:9px;padding:7px 9px;font-size:10px}
+.school-class-chip small{color:var(--muted)}
+.school-class-chip button{border:0;background:transparent;color:#ff9b9b;font-size:17px;cursor:pointer}
+@media(max-width:700px){.school-class-form{grid-template-columns:1fr 1fr}.school-class-form button{grid-column:1/-1}}
