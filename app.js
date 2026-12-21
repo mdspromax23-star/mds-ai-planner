@@ -29,7 +29,7 @@ function render(){
 function open(page){
   $$('.page').forEach(x=>x.classList.toggle('show',x.id===page));
   $$('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
-  $('#title').textContent=({home:'داشبورد',tasks:'کارهای من',assistant:'دستیار برنامه‌ریز',study:'جدول تحصیلی',reports:'گزارش پیشرفت'})[page];
+  $('#title').textContent=({home:'داشبورد',tasks:'کارهای من',assistant:'دستیار برنامه‌ریز',study:'جدول تحصیلی',reports:'گزارش پیشرفت',counseling:'مرکز مشاوره نهم'})[page];
   $('#sidebar').classList.remove('open');
 }
 $$('[data-page]').forEach(b=>b.onclick=()=>open(b.dataset.page));
@@ -398,3 +398,47 @@ function nextFreeStudyStart(dayKey,cursor,duration){
   return start;
 }
 
+
+/* ===== MDS Grade 9 Counseling Center ===== */
+const COUNSEL_KEY='mds-counseling-v1';
+let counselData={mathChapters:[],examDate:'',mistakes:[],weekly:{}};
+try{const saved=JSON.parse(localStorage.getItem(COUNSEL_KEY)||'{}');counselData={...counselData,...saved}}catch{}
+function saveCounsel(){try{localStorage.setItem(COUNSEL_KEY,JSON.stringify(counselData))}catch{}}
+function renderMathMastery(){
+  $$('[data-math-chapter]').forEach(el=>el.checked=counselData.mathChapters.includes(Number(el.dataset.mathChapter)));
+  const n=counselData.mathChapters.length,bar=$('#mathProgressBar'),label=$('#mathProgressText');
+  if(bar)bar.style.width=(n/6*100)+'%';if(label)label.textContent=fa(n)+' از ۶ فصل مسلط';
+}
+function renderMathCountdown(){
+  const input=$('#mathExamDate'),out=$('#mathCountdown');if(!input||!out)return;
+  input.value=counselData.examDate||'';
+  if(!counselData.examDate){out.textContent='تاریخ امتحان هنوز ثبت نشده است.';return}
+  const exam=new Date(counselData.examDate+'T00:00:00'),today=new Date();today.setHours(0,0,0,0);
+  const days=Math.ceil((exam-today)/86400000);
+  out.textContent=days>0?fa(days)+' روز تا امتحان باقی مانده است.':days===0?'امروز روز امتحان است.': 'تاریخ ثبت‌شده گذشته است؛ تاریخ جدید را بررسی کن.';
+}
+$$('[data-math-chapter]').forEach(el=>el.addEventListener('change',()=>{
+  const n=Number(el.dataset.mathChapter);counselData.mathChapters=el.checked?[...new Set([...counselData.mathChapters,n])]:counselData.mathChapters.filter(x=>x!==n);saveCounsel();renderMathMastery();
+}));
+$('#saveMathExam').onclick=()=>{
+  counselData.examDate=$('#mathExamDate').value;saveCounsel();renderMathCountdown();
+  $('#studyNotice').textContent='تاریخ امتحان ریاضی در مرکز مشاوره ذخیره شد.';
+};
+function renderMistakes(){
+  const host=$('#mistakeList');if(!host)return;
+  host.innerHTML=counselData.mistakes.length?counselData.mistakes.slice().reverse().map(m=>'<div class="mistake-item"><button type="button" data-mistake-remove="'+safe(m.id)+'">حذف</button><b>'+safe(m.subject)+' · '+safe(m.topic)+'</b><p>'+safe(m.type)+'</p><p>راه اصلاح: '+safe(m.fix||'هنوز ثبت نشده')+'</p></div>').join(''):'<p class="muted">هنوز اشتباهی ثبت نشده است.</p>';
+}
+$('#mistakeForm').onsubmit=e=>{
+  e.preventDefault();counselData.mistakes.push({id:'mistake-'+Date.now(),subject:$('#mistakeSubject').value.trim(),topic:$('#mistakeTopic').value.trim(),type:$('#mistakeType').value,fix:$('#mistakeFix').value.trim()});
+  saveCounsel();renderMistakes();e.target.reset();
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-mistake-remove]');if(!b)return;
+  counselData.mistakes=counselData.mistakes.filter(m=>m.id!==b.dataset.mistakeRemove);saveCounsel();renderMistakes();
+});
+$('#saveWeeklyReview').onclick=()=>{
+  counselData.weekly={execution:$('#weeklyExecution').value,obstacle:$('#weeklyObstacle').value.trim(),change:$('#weeklyChange').value.trim(),savedAt:new Date().toISOString()};
+  saveCounsel();$('#weeklyReviewStatus').textContent='بازبینی این هفته ذخیره شد.';
+};
+if(counselData.weekly.execution){$('#weeklyExecution').value=counselData.weekly.execution;$('#weeklyObstacle').value=counselData.weekly.obstacle||'';$('#weeklyChange').value=counselData.weekly.change||'';}
+renderMathMastery();renderMathCountdown();renderMistakes();
