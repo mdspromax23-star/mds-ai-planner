@@ -220,7 +220,8 @@ function renderSubjects(){
     const priority=['','معمولی','مهم','خیلی مهم'][s.priority]||'مهم';
     const difficulty=['','آسان','متوسط','سخت'][s.difficulty]||'متوسط';
     const exam=s.exam? ' · آزمون '+safe(new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short'}).format(new Date(s.exam+'T00:00:00'))):'';
-    return '<div class="subject-row"><div class="subject-main"><b>'+safe(s.name)+'</b><small>'+fa(s.sessions)+' جلسه در هفته · '+difficulty+' · '+priority+exam+'</small></div><button class="delete" type="button" data-subject-remove="'+safe(s.id)+'" aria-label="حذف درس">×</button></div>';
+    const focus=s.focus?' · '+safe(s.focus):'';
+    return '<div class="subject-row"><div class="subject-main"><b>'+safe(s.name)+'</b><small>'+fa(s.sessions)+' جلسه در هفته · '+difficulty+' · '+priority+focus+exam+'</small></div><button class="delete" type="button" data-subject-remove="'+safe(s.id)+'" aria-label="حذف درس">×</button></div>';
   }).join('');
 }
 function studyTimeLabel(total){
@@ -349,6 +350,12 @@ $('#clearStudy').onclick=()=>{
   $('#studyNotice').textContent='جدول پاک شد؛ درس‌ها باقی مانده‌اند و هر زمان خواستی می‌توانی دوباره بسازی.';
 };
 
+function seedCurrentExam(){
+  if(studySubjects.some(s=>normalize(s.name)==='ریاضی'))return;
+  studySubjects.push({id:'sub-current-math-exam',name:'ریاضی',sessions:5,difficulty:3,priority:3,exam:'',focus:'فصل ۱ تا ۶ · آزمون هفته آینده'});
+  persistStudy();
+}
+seedCurrentExam();
 initStudyPlanner();
 
 // ===== School class timetable: keep study sessions away from lessons =====
