@@ -21,6 +21,17 @@
 <div class="study-intro"><span class="tag">✦ MDS STUDY PLANNER</span><h2>جدول درسی هفتگی <em>با برنامه‌ریزی هوشمند</em></h2><p>درس‌ها، تعداد جلسه و زمان آزاد خودت را وارد کن. جدول‌ساز با توجه به سختی، اولویت و نزدیک بودن آزمون‌ها، جلسه‌ها را بین روزها پخش می‌کند.</p></div>
 <div class="study-layout">
 <div class="study-panel">
+<div class="school-schedule-box">
+  <div class="section-head"><div><h3>برنامه کلاس‌های مدرسه</h3><small>ساعت کلاس‌ها را وارد کن تا جلسه‌های مطالعه با آن‌ها تداخل نداشته باشند.</small></div></div>
+  <form id="schoolClassForm" class="school-class-form">
+    <label>روز<select id="classDay"><option value="sat">شنبه</option><option value="sun">یکشنبه</option><option value="mon">دوشنبه</option><option value="tue">سه‌شنبه</option><option value="wed">چهارشنبه</option><option value="thu">پنجشنبه</option><option value="fri">جمعه</option></select></label>
+    <label>نام کلاس<input id="className" maxlength="40" placeholder="مثلاً ریاضی" required></label>
+    <label>شروع<input id="classStart" type="time" value="08:00" required></label>
+    <label>پایان<input id="classEnd" type="time" value="08:45" required></label>
+    <button class="secondary" type="submit">＋ افزودن کلاس</button>
+  </form>
+  <div id="schoolClassList" class="school-class-list"><div class="empty">هنوز ساعت کلاسی ثبت نشده است.</div></div>
+</div>
 <div class="section-head"><div><h3>۱. تنظیم زمان مطالعه</h3><small>زمان واقعی مطالعه در هر روز، بدون احتساب استراحت‌ها</small></div></div>
 <div class="form-grid">
 <label>حداکثر مطالعه روزانه<select id="studyDailyLimit"><option value="60">۱ ساعت</option><option value="90">۱ ساعت و نیم</option><option value="120" selected>۲ ساعت</option><option value="150">۲ ساعت و نیم</option><option value="180">۳ ساعت</option><option value="240">۴ ساعت</option><option value="300">۵ ساعت</option></select></label>
