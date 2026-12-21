@@ -442,3 +442,57 @@ $('#saveWeeklyReview').onclick=()=>{
 };
 if(counselData.weekly.execution){$('#weeklyExecution').value=counselData.weekly.execution;$('#weeklyObstacle').value=counselData.weekly.obstacle||'';$('#weeklyChange').value=counselData.weekly.change||'';}
 renderMathMastery();renderMathCountdown();renderMistakes();
+
+
+// ===== MDS evidence-informed daily planner =====
+const DAILY_KEY='mds-daily-plan-v1';
+let dailyPlanData={date:'',items:[]};
+try{dailyPlanData=JSON.parse(localStorage.getItem(DAILY_KEY)||'{"date":"","items":[]}')}catch{}
+function saveDailyPlan(){
+  try{localStorage.setItem(DAILY_KEY,JSON.stringify(dailyPlanData));$('#dailyPlanStatus').textContent='برنامه امروز ذخیره شد.'}
+  catch{$('#dailyPlanStatus').textContent='ذخیره‌سازی در این مرورگر در دسترس نیست.'}
+}
+function renderDailyPlan(){
+  const host=$('#dailyPlanOutput');if(!host)return;
+  const today=new Date().toISOString().slice(0,10);
+  if(dailyPlanData.date!==today){dailyPlanData={date:today,items:[]};saveDailyPlan()}
+  if(!dailyPlanData.items.length){host.innerHTML='<p class="muted">هنوز برنامه‌ای برای امروز نساخته‌ای.</p>';return}
+  host.innerHTML=dailyPlanData.items.map((item,i)=>'<div class="mistake-item"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-daily-done="'+i+'" '+(item.done?'checked':'')+'><span><b>'+safe(item.title)+'</b><p>'+safe(item.method)+' · '+fa(item.minutes)+' دقیقه</p></span></label></div>').join('');
+  const done=dailyPlanData.items.filter(x=>x.done).length;
+  $('#dailyPlanStatus').textContent=fa(done)+' از '+fa(dailyPlanData.items.length)+' بخش انجام شده است.';
+}
+$('#buildDailyPlan').onclick=()=>{
+  const minutes=Number($('#dailyMinutes').value),energy=$('#dailyEnergy').value,focus=$('#dailyFocus').value;
+  const subject=$('#dailySubject').value.trim();
+  if(!subject){$('#dailyPlanStatus').textContent='نام درس یا مبحث امروز را وارد کن.';$('#dailySubject').focus();return}
+  const scale=energy==='low'?.72:energy==='high'?1:0.86;
+  const available=Math.max(30,Math.round(minutes*scale));
+  const items=[];
+  const add=(title,method,mins)=>items.push({title,method,minutes:mins,done:false});
+  if(focus==='exam'){
+    add('یادآوری از حافظه: '+subject,'کتاب را ببند و نکته‌ها یا فرمول‌ها را از حفظ بنویس',Math.max(10,Math.round(available*.22)));
+    add('حل سؤال امتحانی: '+subject,'سؤال حل کن و پاسخ‌ها را با راه‌حل بررسی کن',Math.max(10,Math.round(available*.48)));
+    add('رفع اشکال و مرور فاصله‌دار','فقط خطاها و نکته‌های فراموش‌شده را دوباره تمرین کن',Math.max(10,available-Math.round(available*.22)-Math.round(available*.48)));
+  }else if(focus==='review'){
+    add('بازیابی بدون جزوه: '+subject,'هرچه یادت هست توضیح بده یا روی کاغذ بنویس',Math.max(10,Math.round(available*.35)));
+    add('تمرین ترکیبی: '+subject,'چند سؤال از مبحث‌های قبلی و جدید حل کن',Math.max(10,Math.round(available*.4)));
+    add('بررسی پاسخ و ثبت اشتباه','اشتباه‌ها را دسته‌بندی و یک سؤال مشابه حل کن',Math.max(10,available-Math.round(available*.75)));
+  }else if(focus==='homework'){
+    add('تکلیف اصلی: '+subject,'صورت سؤال را بخوان و مستقل حل کن',Math.max(10,Math.round(available*.55)));
+    add('بررسی و اصلاح تکلیف','پاسخ‌ها را بررسی و موارد نامفهوم را مشخص کن',Math.max(10,Math.round(available*.25)));
+    add('مرور کوتاه مبحث','بدون نگاه به کتاب، نکته‌های اصلی را یادآوری کن',Math.max(10,available-Math.round(available*.8)));
+  }else{
+    add('یادگیری مفهومی: '+subject,'یک بخش کوچک را بفهم و با زبان خودت توضیح بده',Math.max(10,Math.round(available*.35)));
+    add('تمرین فعال: '+subject,'مثال‌ها یا سؤال‌های متنوع را بدون نگاه حل کن',Math.max(10,Math.round(available*.4)));
+    add('بازیابی و مرور بعدی','نکته‌ها را از حافظه بگو و برای مرور روز بعد علامت بزن',Math.max(10,available-Math.round(available*.75)));
+  }
+  dailyPlanData={date:new Date().toISOString().slice(0,10),items};
+  saveDailyPlan();renderDailyPlan();
+};
+$('#resetDailyPlan').onclick=()=>{dailyPlanData={date:new Date().toISOString().slice(0,10),items:[]};saveDailyPlan();renderDailyPlan()};
+$('#dailyPlanOutput').addEventListener('change',e=>{
+  const box=e.target.closest('[data-daily-done]');if(!box)return;
+  const i=Number(box.dataset.dailyDone);if(!dailyPlanData.items[i])return;
+  dailyPlanData.items[i].done=box.checked;saveDailyPlan();renderDailyPlan();
+});
+renderDailyPlan();
