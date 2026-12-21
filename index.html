@@ -18,6 +18,20 @@
 <section class="page" id="tasks"><div class="section-head"><div><h2>کارهای من</h2><small>کارهایت را ثبت کن و با آرامش انجام بده.</small></div><button id="add" class="primary">＋ کار جدید</button></div><div class="filters"><button class="filter active" data-filter="all">همه</button><button class="filter" data-filter="todo">در انتظار</button><button class="filter" data-filter="done">انجام‌شده</button></div><div id="allTasks" class="task-list"></div></section>
 <section class="page" id="assistant"><div class="assistant-intro"><span class="tag">✦ MDS SMART ASSISTANT</span><h2>فکرت رو بگو، <em>برنامه‌اش با من.</em></h2><p>شرایطت را بنویس؛ دستیار زمان، انرژی، درس و کارهای ثبت‌شده‌ات را بررسی می‌کند و یک برنامه قابل‌تغییر می‌سازد.</p><div class="hint">مثلاً: «فردا امتحان ریاضی دارم، ۹۰ دقیقه وقت دارم و کمی خسته‌ام.»</div></div><div class="chat"><div class="chat-top"><b>✦ دستیار MDS</b><small>دستیار تقویت‌شده · برنامه‌ریز محلی</small></div><div id="messages" class="messages"><div class="bubble bot">سلام! 🌙 امروز چه کارهایی داری و انرژی‌ات چطوره؟</div></div><div class="quick"><button>امروز انرژی‌ام کمه</button><button>برای درس برنامه بده</button><button>فردا امتحان ریاضی دارم</button><button>کارهای امروزمو مرتب کن</button></div><form id="chatForm"><input id="chatInput" placeholder="شرایط امروزت رو بنویس..." required><button class="primary">ارسال</button></form><small class="note">دستیار اکنون درخواست‌ها را تحلیل و برنامه را با زمان و انرژی تو تنظیم می‌کند. برای پاسخ‌های هوش مصنوعی آنلاین، اتصال امن به سرویس هوش مصنوعی لازم است.</small></div></section>
 <section class="page" id="study">
+
+<div class="counsel-card wide" id="dailyPlanner">
+<h3>برنامه‌ریز روزانه هوشمند</h3>
+<p class="muted">برنامه امروز را با زمان واقعی، انرژی و اولویت امتحان بساز. هر بخش را پس از انجام علامت بزن تا پیشرفتت ذخیره شود.</p>
+<div class="form-grid">
+<label class="field-label">زمان آزاد امروز<select id="dailyMinutes"><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90" selected>۱ ساعت و نیم</option><option value="120">۲ ساعت</option><option value="150">۲ ساعت و نیم</option><option value="180">۳ ساعت</option></select></label>
+<label class="field-label">انرژی امروز<select id="dailyEnergy"><option value="low">کم</option><option value="normal" selected>معمولی</option><option value="high">زیاد</option></select></label>
+<label class="field-label">اولویت امروز<select id="dailyFocus"><option value="weak">درس نیازمند تمرین</option><option value="exam">آمادگی امتحان نزدیک</option><option value="review">مرور درس‌های قبلی</option><option value="homework">تکالیف مدرسه</option></select></label>
+</div>
+<label class="field-label">درس یا مبحث اصلی امروز<input id="dailySubject" maxlength="60" placeholder="مثلاً ریاضی، فصل چهارم"></label>
+<div class="study-actions"><button id="buildDailyPlan" class="primary" type="button">ساخت برنامه امروز</button><button id="resetDailyPlan" class="secondary" type="button">پاک‌کردن برنامه امروز</button></div>
+<div id="dailyPlanOutput" class="mistake-list"><p class="muted">با واردکردن درس و زمان آزاد، برنامه روزانه‌ات اینجا ساخته می‌شود.</p></div>
+<div id="dailyPlanStatus" class="muted" role="status">برنامه روزانه روی همین دستگاه ذخیره می‌شود.</div>
+</div>
 <div class="study-intro"><span class="tag">✦ MDS STUDY PLANNER</span><h2>جدول درسی هفتگی <em>با برنامه‌ریزی هوشمند</em></h2><p>درس‌ها، تعداد جلسه و زمان آزاد خودت را وارد کن. جدول‌ساز با توجه به سختی، اولویت و نزدیک بودن آزمون‌ها، جلسه‌ها را بین روزها پخش می‌کند.</p></div>
 <div class="exam-focus"><b>اولویت فعلی امتحان</b><span>ریاضی نهم · فصل‌های ۱ تا ۶</span><small>امتحان هفته آینده؛ تاریخ دقیق هنوز ثبت نشده است. این درس در فهرست برنامه‌ریزی با اولویت بالا قرار می‌گیرد.</small></div>
 <div class="study-layout">
